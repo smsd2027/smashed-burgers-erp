@@ -3,8 +3,8 @@ SMASHED BURGERS ERP - UPDATE 2026-11-28
 DISPATCH PRINT AND PDF
 - Print on Daily Dispatches now uses its own one-page A4 slip layout: logo header, Branch / Date / Items summary, a clean item table, and signature boxes pinned to the bottom of the page.
 - The slip fits itself to one page automatically: bigger rows for short lists, then two or three side-by-side columns and smaller rows for long lists (tested up to 110 items on one page; beyond about 125 items it continues on a second page instead of cutting items).
-- "Dispatched by" and "Received by" are now proper boxes with a dark title bar and Name / Signature / Date & time lines. The Status column prints an empty tick box.
-- Download PDF uses the same signature boxes, the table always shows every item (previously extra items could be dropped when the list was long), the screen note no longer overlaps the signatures, and column widths are sensible.
+- "Dispatched by" and "Received by" are a simple line with a bold label and a grey "Name and signature" caption, with space above to sign. The Status column prints an empty tick box.
+- Download PDF uses the same signature style, a centred Status column, the table always shows every item (previously extra items could be dropped when the list was long), the screen note no longer overlaps the signatures, and column widths are sensible.
 - Print and Ctrl+P both use the new layout.
 
 P&L

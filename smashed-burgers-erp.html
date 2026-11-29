@@ -116,11 +116,10 @@ body.dprint .ph,body:has(.dsp) .ph{display:none!important}
 .dsp-body td{height:var(--drh);padding:0 1.5mm;border-bottom:.2mm solid #888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1}
 .dsp *{box-sizing:border-box}.dsp-body table{border-spacing:0}.dsp-body th{border-radius:0}.dsp-body.cols td,.dsp-body.cols th{padding:0 1mm}.dsp-body.cols .bx{width:3mm;height:3mm}.dsp-body .r{text-align:right}.dsp-body .c{text-align:center}
 .dsp-body .bx{display:inline-block;width:3.4mm;height:3.4mm;border:.3mm solid #000;vertical-align:middle}
-.dsp-sg{display:flex;gap:8mm;flex:none;margin-top:5mm}
-.dsp-sg>div{flex:1;height:36mm;border:.35mm solid #000;display:flex;flex-direction:column;break-inside:avoid}
-.dsp-sg h4{margin:0;background:#2a2a2a;color:#fff;padding:1.6mm 3mm;font:700 8.5pt Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.dsp-sg .ln{display:flex;align-items:flex-end;gap:2mm;flex:1;padding:0 3mm 2mm;font-size:8pt;color:#333}
-.dsp-sg .ln i{flex:1;border-bottom:.25mm solid #000;height:0}
+.dsp-sg{display:flex;gap:24mm;flex:none;margin-top:17mm;padding:0 2mm}
+.dsp-sg>div{flex:1;border-top:.4mm solid #000;padding-top:2mm;break-inside:avoid}
+.dsp-sg b{display:block;font:700 10.5pt Arial,Helvetica,sans-serif;color:#000}
+.dsp-sg small{display:block;font:400 8.5pt Arial,Helvetica,sans-serif;color:#666;margin-top:.6mm}
 }
 </style><meta name="theme-color" content="#2a2a2a"></head><body>
 <div id=sp style="position:fixed;inset:0;z-index:150;background:#2a2a2a;color:#fff;display:flex;align-items:center;justify-content:center;font:16px/1.5 sans-serif;text-align:center;padding:24px"><div id=spt>Loading Smashed Burgers ERP…</div></div>
@@ -466,13 +465,13 @@ return`<div class=card><div class=f>${mon()}<label>Branch<select class=vc onchan
 ${DOB?'':`<div class=card><h3>By branch · ${ml(M)}</h3><table><tr><th>Branch</th><th class=r>Dispatch lines</th><th class=r>Amount</th></tr>${BR.map(x=>`<tr><td>${E(x.b)}</td><td class=r>${x.l}</td><td class=r>${x.amt?fm(x.amt):'-'}</td></tr>`).join('')||'<tr><td colspan=3 class=empty>Nothing dispatched this month.</td></tr>'}<tfoot><tr><td>Total</td><td class=r>${sum(BR,x=>x.l)}</td><td class=r>${fm(sum(BR,x=>x.amt))}</td></tr></tfoot></table></div>`}`}
 const disp=()=>`<div class="seg np" style="margin-bottom:14px">${[['o','Overview'],['d','Daily Dispatches']].map(([k,l])=>`<button class="${DSV==k?'b':'b2'} vc" onclick="DSV='${k}';r()">${l}</button>`).join('')}</div>`+(DSV=='d'?dispDaily():dispOv());
 function dispPrint(L){
-const rows=L.map(o=>{const it=S.items.find(i=>i.n==o.x.i)||{u:''};return{i:o.x.i,u:it.u||'',q:o.x.q}}),N=rows.length,BUD=176;
+const rows=L.map(o=>{const it=S.items.find(i=>i.n==o.x.i)||{u:''};return{i:o.x.i,u:it.u||'',q:o.x.q}}),N=rows.length,BUD=186;
 let cols=3;for(const c of [1,2,3]){if(BUD/Math.ceil(Math.max(N,1)/c)>=(c==1?6.2:5)){cols=c;break}}
 const per=Math.max(1,Math.ceil(N/cols));let rh=Math.min(8.5,BUD/per),flow=false;if(rh<4.2){rh=4.2;flow=true}
 const fs=Math.min(11,Math.max(6,(rh-1.4)/.42)),box='<span class=bx></span>';
 const tbl=(a,st)=>`<table><colgroup>${(cols>1?[11,38,12,18,21]:[8,44,13,15,20]).map(w=>`<col style="width:${w}%">`).join('')}</colgroup><tr><th>#</th><th>Item</th><th>Unit</th><th class=r>Qty</th><th class=c>Status</th></tr>${a.map((x,k)=>`<tr><td>${st+k+1}</td><td title="${E(x.i)}">${E(x.i)}</td><td>${E(x.u)}</td><td class=r>${x.q?+(+x.q).toFixed(2):''}</td><td class=c>${box}</td></tr>`).join('')}</table>`;
 const parts=[];for(let c=0;c<cols;c++){const a=rows.slice(c*per,(c+1)*per);if(a.length||c==0)parts.push(tbl(a,c*per))}
-const sg=t=>`<div><h4>${t}</h4><div class=ln>Name<i></i></div><div class=ln>Signature<i></i></div><div class=ln>Date &amp; time<i></i></div></div>`;
+const sg=t=>`<div><b>${t}</b><small>Name and signature</small></div>`;
 return`<div class="dsp${flow?' dsp-flow':''}" style="--dfs:${fs.toFixed(1)}pt;--drh:${rh.toFixed(2)}mm"><div class=dsp-h><img src="${LOGO}" alt=""><div><b>Daily dispatch slip</b><span>Smashed Burgers · Stock dispatch</span></div></div><div class=dsp-meta><div>Branch<b>${E(DB)}</b></div><div>Date<b>${dl(DD)}</b></div><div>Items<b>${N}</b></div></div><div class="dsp-body${cols>1?' cols':''}">${parts.join('')}</div><div class=dsp-sg>${sg('Dispatched by')}${sg('Received by')}</div></div>`}
 function dispDaily(){const L=S.dp.map((x,i)=>({x,i})).filter(o=>o.x.d==DD&&o.x.b==DB);
 return`<div class="card np"><div class=f><label>Date<input type=date class="vc expense-date" value="${DD}" onchange="DD=this.value||DD;r()"></label><label>Branch<select class=vc onchange="DB=this.value;r()">${opts(S.br,DB)}</select></label></div>
@@ -635,11 +634,9 @@ for(let i=0;i<it.length;i+=k){const row=it.slice(i,i+k).map(o=>({o,l:wrap(o.l.to
 row.forEach((r,j)=>{const x=this.m+j*(bw+g);this.d.rect(x,this.y,bw,h,null,LINE,.6);this.d.rect(x,this.y,bw,2.5,GOLD);let yy=this.y+14;r.l.forEach(l=>{this.d.text(x+6,yy,l,6.5,false,GRAY);yy+=8});yy+=3;r.v.forEach(l=>{this.d.text(x+6,yy+8,l,12,true,r.o.c);yy+=14})});this.y+=h+8}}
 bars(el){const b=[...el.children].map(d=>{const i=d.querySelector('i');return{h:i?parseFloat(i.style.height)||0:0,l:txt(d.querySelector('span'))}}),H=70;if(!b.length)return;this.ens(H+20);const bw=this.cw/b.length,bb=Math.min(bw-2,22);
 b.forEach((o,i)=>{const hh=Math.max(1,o.h/100*H);this.d.rect(this.m+i*bw+(bw-bb)/2,this.y+H-hh,Math.max(1,bb),hh,[150,150,145]);this.d.text(this.m+i*bw+bw/2-tw(enc(o.l),6.5,false)/2,this.y+H+9,o.l,6.5,false,GRAY)});this.y+=H+16}
-sig(el){const p=[...el.children].map(d=>({a:(d.firstChild&&d.firstChild.textContent||'').trim(),b:txt(d.querySelector('small'))}));const g=this.dispatchMode?24:40,bw=(this.cw-g*(p.length-1))/Math.max(1,p.length);
-if(this.dispatchMode){const bh=54,top=this.bot-bh;p.forEach((o,i)=>{const x=this.m+i*(bw+g),d=this.d;d.rect(x,top,bw,bh,null,INK,.8);d.rect(x,top,bw,14,DARK);d.text(x+7,top+10,o.a.toUpperCase(),7.5,true,WHITE);
-['Name','Signature','Date & time'].forEach((lb,j)=>{const yy=top+28+j*12,lx=x+7+tw(enc(lb),7,false)+5;d.text(x+7,yy,lb,7,false,GRAY);d.line(lx,yy+1.5,x+bw-8,yy+1.5,INK,.5)})});this.y=top+bh+4;return}
-this.ens(96);this.y+=14;p.forEach((o,i)=>{const x=this.m+i*(bw+g),d=this.d,top=this.y,bh=70;d.rect(x,top,bw,bh,null,INK,.8);d.rect(x,top,bw,14,DARK);d.text(x+7,top+10,o.a.toUpperCase(),7.5,true,WHITE);
-['Name','Signature','Date & time'].forEach((lb,j)=>{const yy=top+32+j*14,lx=x+7+tw(enc(lb),7,false)+5;d.text(x+7,yy,lb,7,false,GRAY);d.line(lx,yy+1.5,x+bw-8,yy+1.5,INK,.5)})});this.y+=76}
+sig(el){const p=[...el.children].map(d=>({a:(d.firstChild&&d.firstChild.textContent||'').trim(),b:txt(d.querySelector('small'))}));const g=36,bw=(this.cw-g*(p.length-1))/Math.max(1,p.length);
+if(this.dispatchMode)this.y=this.bot-27;else{this.ens(60);this.y+=38}
+const top=this.y;p.forEach((o,i)=>{const x=this.m+i*(bw+g),d=this.d;d.line(x,top,x+bw,top,INK,.8);d.text(x,top+13,o.a,9.5,true,INK);d.text(x,top+23,o.b,7.5,false,GRAY)});this.y=top+30}
 table(tb){const rows=[];[...tb.rows].forEach(tr=>{const cells=[...tr.cells].filter(c=>!c.classList.contains('np')).map(c=>({t:ctext(c),sp:c.colSpan||1,r:c.classList.contains('r'),h:c.tagName=='TH',cl:c.classList.contains('neg')?RED:c.classList.contains('pos')?GREEN:null,ps:c.classList.contains('ps'),b:!!(c.firstElementChild&&c.firstElementChild.tagName=='B')}));if(cells.length)rows.push({cells,k:tr.parentNode.tagName=='TFOOT'?'f':tr.classList.contains('sec')?'s':cells.every(c=>c.h)?'h':'b'})});
 if(!rows.length)return;
 if(this.dispatchMode){
@@ -647,7 +644,7 @@ if(this.dispatchMode){
  for(const c of [1,2,3]){const lo=c==1?8:c==2?7:6.5;for(let zz=c==1?9.5:8.5;zz>=lo;zz-=.5){if((Math.ceil(N/c)+heads.length)*(zz*1.18+2*PY)<=avail){cols=c;z=zz;break}}if(cols)break}
  if(cols){const half=Math.ceil(N/cols),groups=Array.from({length:cols},(_,i)=>body.slice(i*half,(i+1)*half)),gap=16,cw=(this.cw-gap*(cols-1))/cols,lh=z*1.18,hh=lh+2*PY,W5=[.08,.44,.13,.15,.20];
  const drawGroup=(group,x0)=>{let y0=this.y;[...heads,...group].forEach(r=>{const ncol=Math.max(1,r.cells.reduce((a,c)=>a+c.sp,0));let ci=0;if(r.k==='h')this.d.rect(x0,y0,cw,hh,DARK);let xx=x0;r.cells.forEach(c=>{const w=ncol==5?W5.slice(ci,ci+c.sp).reduce((a,b)=>a+b,0)*cw:cw/ncol*c.sp,b=c.h||r.k==='f'||r.k==='s'||c.b,ls=wrap(c.t,w-2*PX,z,b);
- ls.slice(0,1).forEach(t=>this.d.text(c.r?xx+w-PX-tw(t,z,b):xx+PX,y0+PY+z*.88,t,z,b,r.k==='h'?WHITE:INK));if(c.ps&&r.k!=='h'){const bs=Math.min(hh-3,z*.9);this.d.rect(xx+w/2-bs/2,y0+(hh-bs)/2,bs,bs,null,INK,.5)}xx+=w;ci+=c.sp});this.d.line(x0,y0+hh,x0+cw,y0+hh,LINE,.35);y0+=hh});return y0};
+ ls.slice(0,1).forEach(t=>this.d.text(c.r?xx+w-PX-tw(t,z,b):c.ps?xx+(w-tw(t,z,b))/2:xx+PX,y0+PY+z*.88,t,z,b,r.k==='h'?WHITE:INK));if(c.ps&&r.k!=='h'){const bs=Math.min(hh-3,z*.9);this.d.rect(xx+w/2-bs/2,y0+(hh-bs)/2,bs,bs,null,INK,.5)}xx+=w;ci+=c.sp});this.d.line(x0,y0+hh,x0+cw,y0+hh,LINE,.35);y0+=hh});return y0};
  groups.forEach((g,i)=>drawGroup(g,this.m+i*(cw+gap)));this.y=this.bot-60;this.dispatchDrawn=true;return}
  this.dispatchMode=false;
  }
