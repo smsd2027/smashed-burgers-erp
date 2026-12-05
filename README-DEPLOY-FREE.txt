@@ -22,7 +22,8 @@ B. GITHUB (about 5 minutes)
 3. Name it smashed-burgers-erp. Choose Private. Create repository.
 4. Click Add file > Upload files.
 5. Upload ALL files from this folder, including hidden files if any. The important files are:
-   server.py, smashed-burgers-erp.html, requirements.txt, render.yaml.
+   server.py, smashed-burgers-erp.html, app.js, app.css, logo.js, sw.js, manifest.webmanifest,
+   the three icon .png files, requirements.txt, render.yaml.
    You can also upload README-DEPLOY-FREE.txt and supabase-setup.sql.
 6. Click Commit changes.
 
@@ -36,6 +37,8 @@ C. RENDER (about 10 minutes)
    SUPABASE_SERVICE_ROLE_KEY = your Supabase legacy service_role key
    ERP_ADMIN_PASSWORD = choose a new password (at least 8 characters)
    ERP_VISITOR_PASSWORD = choose a different viewer password (at least 8 characters)
+   ERP_ADMIN_PIN, ERP_VISITOR_PIN, ERP_CASHIER_PIN = a 4-digit PIN for each account
+   (keep the long passwords too: they still work when a PIN is locked)
 6. Save changes. Render will redeploy. Wait until status is Live.
 7. Open the URL ending in .onrender.com.
 

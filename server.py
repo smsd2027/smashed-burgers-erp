@@ -13,7 +13,6 @@ from urllib.error import HTTPError, URLError
 PORT = int(os.environ.get('PORT') or os.environ.get('ERP_PORT') or '8080')
 HOST = os.environ.get('ERP_HOST', '0.0.0.0')   # set ERP_HOST=127.0.0.1 to allow this computer only
 BASE = os.path.dirname(os.path.abspath(__file__))
-HTML = os.path.join(BASE, 'smashed-burgers-erp.html')
 # In the cloud, point ERP_DATA_DIR at the permanent disk (for example /data).
 DATA_DIR = os.environ.get('ERP_DATA_DIR') or BASE
 PROXY_HOPS = max(1, int(os.environ.get('ERP_PROXY_HOPS') or '1'))   # how many proxies sit in front
@@ -235,7 +234,7 @@ def sb_request(path, method='GET', payload=None, raw=None, content_type='applica
 
 
 def sb_save_state():
-    row = {'id': 'main', 'v': STATE['v'], 'data': json.loads(STATE['data']) or {}, 'users': USERS}
+    row = {'id': 'main', 'v': STATE['v'], 'data': json.loads(STATE['data']) or {}, 'users': users_out()}
     sb_request('/rest/v1/erp_state?on_conflict=id', method='POST', payload=row)
 
 
@@ -320,7 +319,15 @@ def persist():
                 pass
 
 
+def users_out():
+    now = time.time()
+    USERS['_sessions'] = {k: v for k, v in TOKENS.items() if v[1] > now}
+    USERS['_locks'] = {k: v for k, v in ACCT.items() if v[1] > now or v[2]}
+    return USERS
+
+
 def save_users():
+    users_out()
     if SB_ENABLED:
         sb_save_state()
         return
@@ -353,6 +360,10 @@ def check_password(name, pw):
 ACCT = {}   # account -> [wrong tries, locked_until, lock level]
 
 
+def tkey(token):
+    return hashlib.sha256(token.encode('utf-8')).hexdigest()
+
+
 def acct_wait(name):
     f = ACCT.get(name)
     return max(0, int(f[1] - time.time())) if f else 0
@@ -363,6 +374,8 @@ def acct_fail(name):
     f[0] += 1
     if f[0] >= 5:                      # 5 wrong tries: lock this account, longer each time (10 min up to 6 h)
         f[0], f[1], f[2] = 0, time.time() + min(600 * 2 ** f[2], 21600), f[2] + 1
+        return True
+    return False
 
 
 def check_login(name, secret):
@@ -453,19 +466,19 @@ SEED_RE = re.compile(r'^let (ITEMS|MENU|SALES|VEND|STAFF)="(.*)";$', re.M)
 AU_RE = re.compile(r'/\*AU\*/.*?/\*AU_END\*/', re.S)
 
 
-def html_text():
-    with open(HTML, 'r', encoding='utf-8') as f:
+def read_text(name):
+    with open(os.path.join(BASE, name), 'r', encoding='utf-8') as f:
         return f.read()
 
 
-def public_html():
-    """The page everyone can download before signing in: no seed data, no password hashes."""
-    t = SEED_RE.sub(lambda m: 'let %s="";' % m.group(1), html_text())
+def public_js():
+    """The script everyone can download before signing in: no seed data, no password hashes."""
+    t = SEED_RE.sub(lambda m: 'let %s="";' % m.group(1), read_text('app.js'))
     return AU_RE.sub('const AU={};', t)
 
 
 def seeds():
-    return {m.group(1): m.group(2) for m in SEED_RE.finditer(html_text())}
+    return {m.group(1): m.group(2) for m in SEED_RE.finditer(read_text('app.js'))}
 
 
 def lan_ip():
@@ -519,10 +532,11 @@ class H(BaseHTTPRequestHandler):
     def session(self):
         h = self.headers.get('Authorization', '')
         if h.startswith('Bearer '):
-            t = TOKENS.get(h[7:])
+            k = tkey(h[7:])
+            t = TOKENS.get(k)
             if t and t[1] > time.time():
                 t[1] = time.time() + TOKEN_LIFE
-                return h[7:], t[0]
+                return k, t[0]
         return None, None
 
     def body_json(self, limit=MAX_BODY):
@@ -563,9 +577,16 @@ class H(BaseHTTPRequestHandler):
                     return self.send(200, f.read(), 'image/png', 'public, max-age=604800')
             except OSError:
                 return self.send(404, 'not found', 'text/plain')
+        if u.path in ('/app.css', '/app.js', '/logo.js'):
+            try:
+                body = public_js() if u.path == '/app.js' else read_text(u.path.lstrip('/'))
+                ctype = 'text/css' if u.path.endswith('.css') else 'application/javascript'
+                return self.send(200, body, ctype + '; charset=utf-8', 'no-cache')
+            except OSError:
+                return self.send(404, 'not found', 'text/plain')
         if u.path in ('/', '/index.html', '/smashed-burgers-erp.html'):
             try:
-                return self.send(200, public_html(), 'text/html; charset=utf-8')
+                return self.send(200, read_text('smashed-burgers-erp.html'), 'text/html; charset=utf-8')
             except OSError:
                 return self.send(500, 'smashed-burgers-erp.html must be in the same folder as server.py', 'text/plain')
         if u.path == '/healthz':
@@ -644,20 +665,24 @@ class H(BaseHTTPRequestHandler):
             j = self.body_json(4096) or {}
             name = str(j.get('u', '')).strip().lower()
             pw = str(j.get('p', ''))
-            wait = acct_wait(name) if name in ROLES else 0
+            is_pin = re.fullmatch(r'\d{4}', pw) is not None
+            wait = acct_wait(name) if name in ROLES and is_pin else 0
             if wait:
                 return self.send(429, json.dumps({'error': 'Too many wrong PINs. This account is locked for %d more minute(s).' % (wait // 60 + 1)}))
             if check_login(name, pw):
                 ACCT.pop(name, None)
                 FAILS.pop(ip, None)
                 tok = secrets.token_urlsafe(24)
-                TOKENS[tok] = [ROLES[name], time.time() + TOKEN_LIFE]
+                TOKENS[tkey(tok)] = [ROLES[name], time.time() + TOKEN_LIFE]
                 for k in [k for k, v in TOKENS.items() if v[1] < time.time()]:
                     TOKENS.pop(k, None)
+                with LOCK:
+                    save_users()
                 return self.send(200, json.dumps({'token': tok, 'role': ROLES[name]}))
             self.fail(ip)
-            if name in ROLES:
-                acct_fail(name)
+            if name in ROLES and is_pin and acct_fail(name):
+                with LOCK:
+                    save_users()
             time.sleep(0.4)
             return self.send(401, '{"error":"Wrong PIN or password."}')
         tok, role = self.session()
@@ -781,7 +806,7 @@ class H(BaseHTTPRequestHandler):
             if n <= 0 or n > MAX_IMG:
                 return self.send(413, '{"error":"picture too large"}')
             raw = self.rfile.read(n)
-            if raw[:2] != b'\xff\xd8':
+            if raw[:2] != b'\xff\xd8' or raw.rstrip(b'\x00')[-2:] != b'\xff\xd9':
                 return self.send(400, '{"error":"jpeg only"}')
             if role == 'cashier' and not SB_ENABLED and os.path.exists(path):
                 return self.send(409, '{"error":"picture already saved"}')
@@ -822,9 +847,9 @@ class H(BaseHTTPRequestHandler):
                 return self.send(400, '{"error":"That password is too easy to guess."}')
             salt = secrets.token_bytes(16)
             USERS[('pin:' + who) if is_pin else who] = {'salt': salt.hex(), 'hash': pbk(new, salt)}
-            save_users()
             for k in [k for k, v in TOKENS.items() if v[0] == ROLES[who]]:
                 TOKENS.pop(k, None)
+            save_users()
             return self.send(200, '{"ok":true}')
         if u.path == '/api/data':
             j = self.body_json()
@@ -859,6 +884,8 @@ if __name__ == '__main__':
     load()
     init_env_passwords()
     init_env_pins()
+    TOKENS.update(USERS.get('_sessions') or {})
+    ACCT.update(USERS.get('_locks') or {})
     if TRUST_PROXY and weak():
         print('ERROR: this server is set up for the internet, but the passwords are not set.')
         print('Set ERP_ADMIN_PASSWORD and ERP_VISITOR_PASSWORD (8 or more characters) and start again.')
@@ -881,6 +908,8 @@ if __name__ == '__main__':
     if weak():
         print(' !! First-time passwords are still active. Change them inside the')
         print('    ERP (sidebar > Change passwords) BEFORE sharing an online link.')
+    if 'cashier' not in USERS and 'pin:cashier' not in USERS:
+        print(' !! The built-in Cashier password is active. Set ERP_CASHIER_PIN (4 digits) in the host settings.')
     print(' Data folder : %s' % DATA_DIR)
     print(' Keep this window open. Close it to stop the ERP.')
     print('=' * 62)

@@ -1,0 +1,194 @@
+SMASHED BURGERS ERP - UPDATE 2026-12-05
+
+DINE IN SALES (Sales > Dine In, Admin enters, others view)
+- New monthly lines per Dine In branch, in the order of the POS report: Cash sale, Master card, Visa card, Amex card, bKash, VAT, Service charge, Discount, Gift and complimentary, Auto round, 2% processing fee.
+- "Total received" = cash + cards + bKash. The 2% fee box shows 2% of cards and bKash as a grey hint; type the real figure to save it.
+- Sales > Overview has a new "Dine In payments" table per branch.
+- Payments, VAT, auto round and the 2% fee are recorded only: net sales and the Dashboard P&L are unchanged (service charge, discount, gift and complimentary work as before). Foodpanda is not affected.
+
+CODE ORGANISATION
+- The single HTML file is now split: smashed-burgers-erp.html (page shell), app.css (styles), app.js (program), logo.js (logo image). Nothing else about the app changed. server.py serves the new files; seed data and password hashes are still removed from the public app.js. Service worker cache is v19 and lists the new files.
+- The three 2026-11 changelogs and UPDATE-NOTES are merged into this CHANGELOG.txt.
+
+SECURITY
+- render.yaml now lists ERP_ADMIN_PIN, ERP_VISITOR_PIN and ERP_CASHIER_PIN (blank; set them in Render > Environment).
+- Logins and lockouts survive a Render restart (stored hashed in the existing users column of erp_state; no schema change).
+- Only wrong 4-digit PIN guesses lock an account. The long password always works, so nobody can lock the owner out by guessing PINs.
+- Photo uploads must now start and end like a real JPEG.
+- The log prints a warning when the built-in Cashier password is still active.
+
+NOT CHANGED
+- Accounts, roles, permissions, Supabase schema, env var names, Render settings, P&L logic.
+
+TESTED
+- Python compile; JS syntax; local server: file serving, seed/hash stripping, PIN login, lock after 5 wrong PINs, long password during a lock, session and lock kept after restart, JPEG accept/reject; headless Chrome: login, all 11 Dine In lines, totals (sheet figures give 2,677,111 received and a 37,755 fee hint), Overview card, no page errors.
+- Not tested against your live Render / Supabase deployment, or the Print/PDF layout of the new rows.
+
+
+======================================================================
+SMASHED BURGERS ERP - UPDATE 2026-11-28
+
+DISPATCH PRINT AND PDF
+- Print on Daily Dispatches now uses its own one-page A4 slip layout: logo header, Branch / Date / Items summary, a clean item table, and signature boxes pinned to the bottom of the page.
+- The slip fits itself to one page automatically: bigger rows for short lists, then two or three side-by-side columns and smaller rows for long lists (tested up to 110 items on one page; beyond about 125 items it continues on a second page instead of cutting items).
+- "Dispatched by" and "Received by" are a simple line with a bold label and a grey "Name and signature" caption, with space above to sign. The Status column prints an empty tick box.
+- Download PDF uses the same signature style, a centred Status column, the table always shows every item (previously extra items could be dropped when the list was long), the screen note no longer overlaps the signatures, and column widths are sensible.
+- Print and Ctrl+P both use the new layout.
+
+P&L
+- VAT is no longer counted: Dine In net sales = item sales + service charge - complimentary/gift - discount. The VAT row was removed from Sales > Dine In and from the Sales Overview. Old VAT values already saved are kept in the data but ignored.
+- Service charge stays included (the owners keep it).
+
+FOODPANDA PAYCHECK
+- Sales > Foodpanda and Sales > Overview now have a "Foodpanda paychecks" table: type the paycheck for each Foodpanda branch and month. It shows sales, commission, commission % and a status (Pending / Entered / Check amount) and saves when you leave the box.
+- The same Paycheck box is on the Dashboard P&L rows (Admin only), so you can type it in either place.
+- Invalid or negative entries are refused with a message instead of being saved as 0.
+
+FIXES
+- Dashboard "Cash expense inclusion" tick-boxes no longer break (or run injected text) when a purpose name contains an apostrophe or quote.
+- Service worker cache advanced to v18 so phones fetch the new app.
+
+NOT CHANGED
+- Accounts, PINs, roles and permissions; server.py; Supabase schema; Render settings; environment variable names; Dashboard P&L logic other than VAT.
+
+CORRECTION TO EARLIER NOTES
+- The 2026-11-04 notes said Supabase writes are version-checked and that JPEG start/end markers are verified. In the code, the Supabase save is a plain upsert and only the JPEG start marker is checked.
+
+TESTED
+- Inline JavaScript syntax; Python compile; headless Chrome print-to-PDF of the dispatch slip with 0, 5, 24, 40, 70, 110 and 150 items; PDF download with 8, 45 and 120 items; paycheck entry and save in Sales and Dashboard; VAT exclusion (service charge 1000, VAT 500, complimentary 100, discount 50 gives net adjustment 850); apostrophe purpose toggle; Dashboard print still one landscape page.
+- Not tested against your live Render / Supabase deployment.
+
+======================================================================
+SMASHED BURGERS ERP - UPDATE 2026-11-26
+
+DASHBOARD P&L (matches the Google Sheet "Sales Report")
+- Columns: Total sale, Paycheck received, Foodpanda commission, Commission %, Food expense, Salary, Bills and rent, Non-ingredient expense, Total expense, Profit, Profit %.
+- Foodpanda paycheck is typed by Admin per channel and month, directly in the table. Commission = total sale - paycheck. Commission % is the real figure for each channel (hover for 2 decimals). The old flat Foodpanda % is no longer used in the P&L.
+- Channels without a paycheck show "Pending" and are left out of the totals, with a banner.
+- Non-ingredient expense = Expenses > Expense from cash (cash book plus transportation), same totals as that tab. Shared between Dine In and Foodpanda at Gulshan and Dhanmondi by sales. Salary and Bills and rent are unchanged.
+- Dashboard > "Cash purposes counted in the P&L": untick a purpose (for example STAFF ADV) to leave it out.
+- Total expense = food + salary + bills and rent + non-ingredient. Commission is not deducted again. Profit = paycheck received - total expense.
+- Past-month typed totals still work; those rows are tagged "manual".
+- Admin checklist shows "Foodpanda paychecks entered". Dashboard prints and exports as one landscape page.
+- New saved data: paychecks (pc) and the purpose switches (px). Cashier and staff accounts never receive them.
+
+DISPATCH PRINT AND PDF
+- Daily dispatch always prints on ONE A4 page. Rows and text scale down automatically; above about 31 items it switches to two side-by-side columns.
+- "Dispatched by" and "Received by" are always pinned to the bottom of the page, even with one item. Above roughly 80 items it flows onto a second page, with the signatures on the last page.
+- Print and Download PDF behave the same.
+
+LOGIN
+- Account picker redesigned as round profile pictures (Admin shield with crown, Cashier cash register, Smashed Burgers logo). The chosen picture also shows on the PIN screen.
+
+OTHER
+- Removed the plain-text initial PINs from the 2026-11-04 changelog.
+- Fixed the smaller "1" key on the PIN pad.
+- Service worker cache version v17.
+
+======================================================================
+SMASHED BURGERS ERP - UPDATE NOTES
+Date: 4 November 2026
+
+ACCOUNT ACCESS
+- Existing roles, login names, role permissions, and account data visibility were intentionally left unchanged.
+- The Visitor (Smashed) account remains an owner account with its existing full read access.
+- Admin, Staff, and Cashier access scopes were not changed.
+
+BUG FIXES AND HARDENING
+- Cash-book opening balances now carry forward from the previous saved closing balance across month boundaries, unless an explicit opening balance is entered for that day.
+- Monthly sales and expense adjustments now support an explicit zero. Clearing the field restores automatic calculation.
+- Inventory stock valuation now uses weighted-average purchase cost from stock receipts up to the selected date; saved item cost remains the fallback when no receipts exist.
+- Stock receiving and dispatch forms reject zero or negative quantities; stock receiving also rejects non-positive total values.
+- Cashier stock-receiving and dispatch payloads receive stricter validation, including real calendar dates, positive quantities, and bounded values. The existing Cashier write scope is unchanged. The existing source already merged Cashier stock-receiving records correctly; the earlier audit note suggesting otherwise was mistaken.
+- Staff write payloads receive the same general nested-data size/depth validation before merge.
+- Gzip request handling now rejects oversized, truncated, and malformed compressed payloads.
+- Supabase ERP writes use a version-checked update to detect concurrent writes from multiple server instances instead of silently overwriting newer state.
+- Supabase password updates now modify only the credentials column, avoiding an upsert of potentially stale ERP data.
+- HTTP request logging is enabled without logging request bodies or authorization headers.
+- JPEG uploads must have complete JPEG start/end markers as a basic integrity check.
+- Service-worker cache version was advanced and optional missing shell assets no longer prevent installation.
+
+DEPLOYMENT
+- No Supabase schema migration is required.
+- No new Render environment variables are required.
+- Keep the existing Render and Supabase secrets configured exactly as before.
+- Upload the complete contents of this ZIP to the existing Git repository and deploy normally.
+
+TESTS RUN
+- Python backend syntax compilation: passed.
+- JavaScript syntax checks for both inline scripts and service worker: passed.
+- Backend payload validation and Supabase write-safety unit tests (9 tests): passed.
+- Frontend calculation checks: passed for month-to-month cash carry, weighted-average cost, explicit zero overrides, and clearing back to automatic calculations.
+- Local HTTP smoke test: passed for health endpoint, Admin login, data save/read, Visitor login, and Visitor full read access.
+
+KNOWN REMAINING LIMITS
+- The ERP still stores most operational data in one JSONB state row. Splitting this into relational tables would require a planned, backed-up migration and was not attempted in this bug-fix pass.
+- Image upload checks verify JPEG boundary markers and size, but do not fully decode/re-encode image contents.
+
+NOT LIVE-VERIFIED
+- This package was not connected to the live Render deployment or production Supabase project during testing.
+- Real production response times, live concurrent-user behaviour, and restore from the production backup still require deployment-side verification.
+
+
+REQUESTED ERP WORKFLOW UPDATE
+- Replaced ID/password login screen with account selection followed by a 4-digit PIN. initial PINs were given separately; PINs are stored as salted hashes. Admin can change account PINs.
+- Cashier logo now opens Expenses > Overview. Clicking Expenses resets to Overview.
+- Cashier expense/cash/transportation preview rows are read-only in the interface, with server-side append-only enforcement for existing rows. New records can still be added.
+- Dispatch now has Overview and Daily Dispatches. Monthly Overview groups item quantities and estimated purchase-cost amounts by branch, with totals.
+- Added Admin-only Wastage tab with date, item, quantity, amount, From, To and required photo proof; thumbnails open a larger preview. Wastage proof photos are included in downloadable backups.
+- Service-worker cache version bumped to v16.
+- Existing Supabase schema, Render environment variable names, PWA manifest and icons are retained.
+
+
+2026-11-26 UPDATE
+- Rebuilt Dashboard channel P&L around manually entered monthly Foodpanda paychecks, branch-level commission, and non-ingredient cash expenses; pending Foodpanda units are excluded from totals.
+- Added per-purpose cash-expense inclusion controls and the Foodpanda paycheck completion checklist.
+- Updated Dashboard P&L print layout to landscape and expanded its report columns.
+- Updated login account selection to compact circular profile avatars in a horizontal row.
+- Updated dispatch print/PDF layout handling for compact, two-column item rendering on longer dispatch slips; the on-screen dispatch editor and data model remain unchanged.
+- Preserved existing salary and Bills and rent calculations, roles, PIN authentication, backend routes, Supabase schema, and environment variable names.
+- Service-worker cache remains at v16.
+
+======================================================================
+Smashed Burgers ERP – Sales & Login Update
+
+Changes:
+- Monthly sales imports now support two explicit modes:
+  1) Replace monthly report: removes all existing sales entries for the selected branch/channel and month (including legacy daily rows), then saves the new report as one monthly record.
+  2) Add to existing report: combines the imported quantities with the existing monthly totals and saves one consolidated monthly record.
+- Admin can select historical months and edit saved item quantities and unit prices; totals and reports recalculate.
+- Admin can also rename menu items in the Menu tab; historical sales continue to follow the same item record.
+- Account picker now uses circular profile-style avatars, with a crown-themed Admin avatar, chef-themed Cashier avatar, and the existing Smashed Burgers logo for the Smashed account. Access descriptions have been removed.
+- Added the PWA icon image files required by the existing manifest and service worker, and incremented the service-worker cache version.
+
+Not changed:
+- Dashboard logic and presentation.
+- Dispatch logic and presentation.
+- Existing backend routes, Supabase schema, stored data, and environment-variable names.
+
+Deployment:
+- Replace the existing project files with the files in this ZIP through your normal GitHub/Render deployment workflow.
+- Do not rerun the Supabase setup SQL for this update.
+- Keep your existing Render environment variables and Supabase database.
+- Back up your Supabase data before deploying, as with any ERP update.
+
+Checks performed:
+- Both inline JavaScript blocks pass Node syntax validation.
+- Python backend passes compilation.
+- Monthly replace/add behaviour was tested with representative legacy daily entries and multiple branches.
+- Dashboard and both dispatch functions were compared against the uploaded source and are unchanged.
+- PWA icon files exist at the sizes referenced by the manifest and service worker.
+
+Not live-tested:
+- No connection was made to your production Render service or Supabase database.
+
+2026-11-26 P&L AND INTERFACE POLISH
+- Restored a consistent Smashed Burgers charcoal-and-yellow login treatment; removed the brown profile-panel styling that did not match the main ERP brand.
+- Reworked the Dashboard P&L presentation with clearer KPI cards, a more readable report header, inline Foodpanda commission-rate labels beside branch names, and a responsive horizontally scrollable report table.
+- Removed the standalone Commission % table column; the actual commission percentage now appears beside each Foodpanda branch/channel label.
+- Corrected Gulshan and Dhanmondi Bills & rent allocation: the full branch overhead is charged to Dine In and zero is allocated to Foodpanda.
+- P&L sales now display net Dine In sales after adjustments, while Foodpanda profit continues to use the actual paycheck received. Pending Foodpanda paychecks remain excluded from totals and profit.
+- Added a clear P&L calculation note and a print action; Dashboard printing remains landscape.
+- Service-worker cache advanced to v17 so clients fetch the updated interface.
+- Backend routes, Supabase schema, credentials, stored operational data, and role permissions were not changed.
+- Validation: inline JavaScript syntax, Python backend compilation, and ZIP integrity passed. Live Render/Supabase and in-browser visual testing were not performed.
