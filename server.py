@@ -462,7 +462,7 @@ def cashier_view(data_str):
     }, separators=(',', ':'), ensure_ascii=False)
 
 
-SEED_RE = re.compile(r'^let (ITEMS|MENU|SALES|VEND|STAFF)="(.*)";$', re.M)
+SEED_RE = re.compile(r'^let (ITEMS|MENU|SALES|VEND|STAFF|OCT26|OCTX)="(.*)";$', re.M)
 AU_RE = re.compile(r'/\*AU\*/.*?/\*AU_END\*/', re.S)
 
 

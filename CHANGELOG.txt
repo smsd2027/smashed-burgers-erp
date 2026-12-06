@@ -1,3 +1,50 @@
+SMASHED BURGERS ERP - UPDATE 2026-12-06
+
+MONTH AND DATE SYNC
+- The app always opens on today's month and date (Dashboard, Sales upload month, Dispatch day, Wastage range), for every user. October (or any month someone looked at last) is never kept.
+- If the app stays open past midnight or is brought back from the background on a new day, it moves to the new day and month by itself (not while someone is typing in a field).
+- Older months are still available from the month picker.
+
+======================================================================
+SMASHED BURGERS ERP - UPDATE 2026-12-05 (part 3)
+
+FOODPANDA GROSS SALE AND OTHER INCOME (Sales > Foodpanda)
+- New "Gross sale" box per Foodpanda branch, next to the paycheck box. Other income = gross sale - food sale. Platform fee = gross sale - paycheck; Fee % = platform fee / gross sale. Commission = food sale - paycheck (as in the sheet Overview).
+- Profit stays paycheck - food cost; the paycheck already contains the other income, so it is shown separately and never added twice. Dashboard has an Other income column and tile.
+
+DINE IN (Sales > Dine In)
+- The card now reads like the sheet: item sales - discount - gift and complimentary = Food sale; + service charge + VAT = Total sale; cash, Master, Visa, Amex, bKash = Total received (with a difference check).
+- Dine In revenue in the P&L = Total received (or Total sale if payments are not entered). Service charge and VAT are included, nothing is subtracted, and nothing is added twice because the payments already contain them.
+- The 2% processing fee is automatic: 2% of Master + Visa + Amex + bKash (Gulshan Oct 37,755; Dhanmondi 25,533). It is an expense. Gift and complimentary and discount reduce the food sale; their food cost stays in food cost.
+
+OCTOBER 2026 SALES REPORT
+- The Oct report is loaded automatically the first time Admin opens the app: item quantities for all 8 channels, Dine In payments/VAT/service charge/discount/gift, and the six Foodpanda gross sales and paychecks. Only channels with no October data are filled, once. Expenses are not touched.
+- "Cocktail Grilled Burger" (359 / cost 180) is added to the Menu because it is in the report.
+- Totals match the report: sales and food cost for every channel (Gulshan Dine In 2,568,939 / 1,262,014; Gulshan Foodpanda 4,122,674 / 2,032,339; ...).
+- The October figures are served only after Admin login, not in the public script.
+
+======================================================================
+SMASHED BURGERS ERP - UPDATE 2026-12-05 (part 2)
+
+DASHBOARD P&L (follows the October sales report sheet)
+- Two sub-tabs: Dine In branches (Gulshan and Dhanmondi, each with its Foodpanda channel and a combined row) and Cloud kitchens (Bashundhara, Mirpur, Uttara, Bailey Road). Each has its own totals and tiles.
+- Columns as in the sheet: Total sale, Paycheck received, Foodpanda commission, Total expense, Total P&L (plus Margin). Foodpanda rows show their commission % as a small tag; the Dine In / Foodpanda labels are gone. An "Expense breakdown" opens under each table.
+- Dine In: total sale = item sales less discount and complimentary; service charge is deducted from expense; VAT is left out; the 2% processing fee is an expense. Paycheck received = cash + cards + bKash.
+- Foodpanda: P&L = paycheck less food cost. All Gulshan and Dhanmondi shared costs (salary, bills, rent, cash expenses, wastage, on the house) sit on Dine In, as in the sheet.
+- The pending-paycheck warning moved from the Dashboard to the Admin panel.
+
+WASTAGE (3 sub-tabs)
+- Overview: totals, by branch, most wasted ingredients.
+- Ingredient wastage: pick an inventory item; cost = quantity x inventory unit price; stock goes down; the cost is charged to the branch P&L.
+- On the house: owner food from the Menu; not added to sales; exact menu cost charged to the P&L and shown as its own tile on the Dashboard.
+- Older wastage records are kept (Overview) but not charged to the P&L or stock.
+
+OTHER
+- Roboto Serif for every screen (the PDF download still uses the built-in PDF font).
+- (Replaced in part 3: the October button is gone; October sales are loaded automatically.)
+- Tested: every tab as Admin and Cashier, P&L maths against the October sheet (Gulshan Dine In sale 2,452,175 and received 2,677,111; Gulshan Foodpanda commission 1,403,511), wastage and on-the-house flows, Dashboard PDF. Not tested on the live Render/Supabase.
+
+======================================================================
 SMASHED BURGERS ERP - UPDATE 2026-12-05
 
 DINE IN SALES (Sales > Dine In, Admin enters, others view)
