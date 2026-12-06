@@ -1,3 +1,17 @@
+SMASHED BURGERS ERP - FINAL UPDATE 2026-12-06
+
+DASHBOARD
+- Three sub-tabs: Overview (Dine In, Dine In Foodpanda, Cloud kitchens and Total), Dine In (Gulshan and Dhanmondi, Dine In and Foodpanda, one list with a total) and Cloud kitchens.
+- Other income and Profit margin boxes removed; the profit % now sits small beside the P&L amount. Other income is still calculated and shown in Sales > Foodpanda.
+- 2% fee only appears for Dine In. Pending labels removed from cloud kitchen names. "On the house" tile renamed. The explanation box is gone.
+
+CLEAN-UP
+- All explanation notes and bracketed hints removed from the app. "Add" and "Less" removed from the Dine In lines.
+- Dark and light device themes: no more white or light boxes (warnings, highlights, tags, totals now follow the theme).
+- One spacing system for cards, tiles, tabs and forms; equal row heights in the Dine In card; phone layout checked at 390px with no sideways scrolling.
+- Tested in dark, light and phone views: every tab and sub-tab, all three roles' access, wastage and on-the-house entries, Dashboard PDF, month and date sync. No errors found.
+
+======================================================================
 SMASHED BURGERS ERP - UPDATE 2026-12-06
 
 MONTH AND DATE SYNC

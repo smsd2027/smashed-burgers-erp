@@ -1,4 +1,4 @@
-const CACHE = 'smashed-erp-shell-v22';
+const CACHE = 'smashed-erp-shell-v23';
 const SHELL = ['/', '/app.css', '/app.js', '/logo.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 const NETWORK_TIMEOUT_MS = 4000;
 
