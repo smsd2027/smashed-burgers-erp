@@ -1,3 +1,16 @@
+SMASHED BURGERS ERP - UI / UX UPDATE 2026-12-16
+
+LOGIN
+- New "Who's on shift?" screen: big round account profiles on a warm amber glow, with hover and keyboard focus. Admin and Smashed Burgers keep their icons; Cashier now has a cash register icon.
+- PIN screen: the chosen profile on top, four PIN dots, round keypad, Enter. The PIN signs in by itself on the 4th digit; a wrong PIN shakes. Password sign-in has a clean Show/Hide field. Fits short and phone screens.
+
+APP
+- Account avatar in the sidebar, rounded pill highlight for the active page, month arrows next to every month picker, soft toasts, loading spinner, smooth page change.
+- Phone: slim top bar with the page name and your avatar (account menu with Log out), and a bottom tab bar for navigation.
+- Page subtitles removed. Buttons, fields and cards have one consistent look and focus style in dark and light.
+- Tested: login flows, all tabs in dark, light and phone views, all three roles, Dashboard PDF, October data, wastage, month sync.
+
+======================================================================
 SMASHED BURGERS ERP - FINAL UPDATE 2026-12-06
 
 DASHBOARD
