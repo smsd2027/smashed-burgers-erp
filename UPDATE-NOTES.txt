@@ -1,3 +1,13 @@
+SMASHED BURGERS ERP - UPDATE 2026-12-20
+
+- October report no longer auto-loads. The built-in October sales data was removed; the app opens on the current month. Data already saved in your database is not touched.
+- Sales > Dine In: the 2% processing fee shows its base (cards + bKash, cash excluded) and recalculates live as you type.
+- PDF / CSV / Excel import: item names are matched on the Item cell (exact name first), category cells are ignored, and saved aliases only apply to an identical line. Rows that cannot be matched safely are listed as unmatched instead of being added to the wrong item. Excel (.xlsx/.xls) files are now accepted (needs internet once to load the reader).
+- Menu: new Portion column (e.g. 4 pcs, Single, Large). Items without a portion show Normal. The full item name used by imports and reports is unchanged (item + portion).
+- Login screen restyled to the ERP's charcoal and yellow theme.
+- Service worker cache advanced to v25. Backend and database are unchanged.
+
+======================================================================
 Smashed Burgers ERP – Sales & Login Update
 
 Changes:

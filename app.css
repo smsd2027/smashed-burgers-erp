@@ -2590,3 +2590,56 @@ nav a {
     display: none;
   }
 }
+
+/* ===== Login screen: same charcoal + yellow theme as the ERP and the logo ===== */
+#lo {
+  color: #ececec;
+  background: radial-gradient(
+    1000px 640px at 50% 38%,
+    #3a3a3a 0%,
+    #2a2a2a 42%,
+    #1c1c1c 78%,
+    #141414 100%
+  );
+}
+#lo::before {
+  background: repeating-radial-gradient(
+    circle at 50% 38%,
+    transparent 0 150px,
+    #f5a8000f 151px 152px,
+    transparent 153px 230px
+  );
+}
+#lo h3.lt { color: #fff; }
+#lo button.ac { color: #a9a9a1; }
+#lo button.ac:hover b,
+#lo button.ac:focus-visible b { color: #f5a800; }
+#lo a.lk,
+#lo #lk p,
+#lo #lw p { color: #a9a9a1; }
+#lo a.lk:hover,
+#lo a.lk:focus-visible { color: #f5a800; }
+/* round profiles: charcoal disc, yellow ring and symbol, like the logo */
+.admin-pfp,
+.cashier-pfp,
+.limited-pfp {
+  background: radial-gradient(circle at 35% 28%, #3d3d3d, #2a2a2a 58%, #161616);
+  color: #f5a800;
+  text-shadow: none;
+  border-color: #f5a800;
+}
+.admin-pfp { color: #f5a800; }
+.smashed-pfp { background: #1c1c1c; border-color: #f5a800; }
+#lo .pfp { border-color: #f5a800; box-shadow: 0 8px 22px #0008; }
+#lo button.ac:hover .pfp,
+#lo button.ac:focus-visible .pfp {
+  border-color: #ffb81a;
+  box-shadow: 0 0 0 7px #f5a80033, 0 20px 44px #000a;
+}
+/* PIN pad, password field and spinner stay on neutral greys */
+#lo .kp button { background: #ffffff10; border-color: #ffffff1f; color: #ececec; }
+#lo .kp button:hover { background: #f5a80033; border-color: #f5a800; }
+#lw input,
+#lw .pw input { background: #ffffff10; border-color: #ffffff26; color: #fff; }
+#lw input::placeholder { color: #8f8f89; }
+#lw .pw button { background: #ffffff18; color: #ececec; }

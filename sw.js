@@ -1,4 +1,4 @@
-const CACHE = "smashed-erp-shell-v24";
+const CACHE = "smashed-erp-shell-v25";
 const SHELL = [
   "/",
   "/app.css",
