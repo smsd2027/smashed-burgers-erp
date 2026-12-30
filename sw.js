@@ -1,4 +1,4 @@
-const CACHE = "smashed-erp-shell-v26";
+const CACHE = "smashed-erp-shell-v27";
 const SHELL = [
   "/",
   "/app.css",
@@ -15,9 +15,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) =>
-        cache.addAll(SHELL.map((u) => new Request(u, { cache: "reload" }))),
-      ),
+      .then((cache) => cache.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })))),
   );
   self.skipWaiting();
 });
@@ -26,11 +24,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) =>
-        Promise.all(
-          keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)),
-        ),
-      )
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -46,8 +40,7 @@ self.addEventListener("fetch", (event) => {
     return;
 
   const isNav = req.mode === "navigate";
-  const isShell =
-    SHELL.includes(url.pathname) || url.pathname === "/index.html";
+  const isShell = SHELL.includes(url.pathname) || url.pathname === "/index.html";
   if (!isNav && !isShell) return;
 
   // Normalize the cache key: ignore query strings, treat /index.html and navigations as '/'
@@ -62,9 +55,7 @@ self.addEventListener("fetch", (event) => {
       // Update the cache in the background, kept alive via waitUntil
       event.waitUntil(
         network
-          .then((res) =>
-            res.ok && !res.redirected ? cache.put(key, res.clone()) : undefined,
-          )
+          .then((res) => (res.ok && !res.redirected ? cache.put(key, res.clone()) : undefined))
           .catch(() => {}),
       );
 
@@ -73,10 +64,10 @@ self.addEventListener("fetch", (event) => {
         try {
           return await network;
         } catch {
-          return new Response(
-            "Offline. Please check your connection and reload.",
-            { status: 503, headers: { "Content-Type": "text/plain" } },
-          );
+          return new Response("Offline. Please check your connection and reload.", {
+            status: 503,
+            headers: { "Content-Type": "text/plain" },
+          });
         }
       }
       // Cached copy exists: use the network if it answers quickly and properly, otherwise the cached copy.

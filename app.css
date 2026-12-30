@@ -1354,43 +1354,15 @@ nav a {
 }
 
 @media print {
-  .slip.dispatch-overflow {
-    height: auto;
-    min-height: 270mm;
-    max-height: none;
-    overflow: visible;
-    page-break-inside: auto;
-  }
-
-  .dispatch-print-cols {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .dispatch-print-cols table {
-    width: 100%;
-    table-layout: fixed;
-    font-size: 7.5pt;
-  }
-
-  .dispatch-print-cols th,
-  .dispatch-print-cols td {
-    font-size: 7.5pt !important;
-    padding: 1px 2px !important;
-  }
-
-  .dispatch-print-original {
-    display: none !important;
-  }
-
   .slip td input,
   .slip td select {
     height: auto !important;
     min-height: 0 !important;
     line-height: 1 !important;
   }
+}
 
+@media print {
   .pnl {
     min-width: 0;
     font-size: 7.2px;
@@ -1412,36 +1384,6 @@ nav a {
   .pay-in {
     font-size: 7px !important;
     width: 100% !important;
-  }
-
-  .slip {
-    height: 270mm;
-    min-height: 270mm;
-    max-height: 270mm;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    page-break-inside: avoid;
-  }
-
-  .slip table {
-    flex: 1 1 auto;
-    min-height: 0;
-  }
-
-  .slip .sg {
-    margin-top: auto;
-    padding-bottom: 2mm;
-  }
-
-  .slip tr {
-    break-inside: avoid;
-  }
-
-  .slip td,
-  .slip th {
-    padding: 2px 3px;
-    font-size: 9px;
   }
 }
 
@@ -2620,15 +2562,25 @@ nav a {
     transparent 153px 230px
   );
 }
-#lo h3.lt { color: #fff; }
-#lo button.ac { color: #a9a9a1; }
+#lo h3.lt {
+  color: #fff;
+}
+#lo button.ac {
+  color: #a9a9a1;
+}
 #lo button.ac:hover b,
-#lo button.ac:focus-visible b { color: #f5a800; }
+#lo button.ac:focus-visible b {
+  color: #f5a800;
+}
 #lo a.lk,
 #lo #lk p,
-#lo #lw p { color: #a9a9a1; }
+#lo #lw p {
+  color: #a9a9a1;
+}
 #lo a.lk:hover,
-#lo a.lk:focus-visible { color: #f5a800; }
+#lo a.lk:focus-visible {
+  color: #f5a800;
+}
 /* round profiles: charcoal disc, yellow ring and symbol, like the logo */
 .admin-pfp,
 .cashier-pfp,
@@ -2638,21 +2590,47 @@ nav a {
   text-shadow: none;
   border-color: #f5a800;
 }
-.admin-pfp { color: #f5a800; }
-.smashed-pfp { background: #1c1c1c; border-color: #f5a800; }
-#lo .pfp { border-color: #f5a800; box-shadow: 0 8px 22px #0008; }
+.admin-pfp {
+  color: #f5a800;
+}
+.smashed-pfp {
+  background: #1c1c1c;
+  border-color: #f5a800;
+}
+#lo .pfp {
+  border-color: #f5a800;
+  box-shadow: 0 8px 22px #0008;
+}
 #lo button.ac:hover .pfp,
 #lo button.ac:focus-visible .pfp {
   border-color: #ffb81a;
-  box-shadow: 0 0 0 7px #f5a80033, 0 20px 44px #000a;
+  box-shadow:
+    0 0 0 7px #f5a80033,
+    0 20px 44px #000a;
 }
 /* PIN pad, password field and spinner stay on neutral greys */
-#lo .kp button { background: #ffffff10; border-color: #ffffff1f; color: #ececec; }
-#lo .kp button:hover { background: #f5a80033; border-color: #f5a800; }
+#lo .kp button {
+  background: #ffffff10;
+  border-color: #ffffff1f;
+  color: #ececec;
+}
+#lo .kp button:hover {
+  background: #f5a80033;
+  border-color: #f5a800;
+}
 #lw input,
-#lw .pw input { background: #ffffff10; border-color: #ffffff26; color: #fff; }
-#lw input::placeholder { color: #8f8f89; }
-#lw .pw button { background: #ffffff18; color: #ececec; }
+#lw .pw input {
+  background: #ffffff10;
+  border-color: #ffffff26;
+  color: #fff;
+}
+#lw input::placeholder {
+  color: #8f8f89;
+}
+#lw .pw button {
+  background: #ffffff18;
+  color: #ececec;
+}
 
 /* dispatch slip: same font as Download PDF, so print and PDF match */
 @media print {

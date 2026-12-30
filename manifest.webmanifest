@@ -23,8 +23,5 @@
       "purpose": "any maskable"
     }
   ],
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ]
+  "display_override": ["standalone", "minimal-ui"]
 }
