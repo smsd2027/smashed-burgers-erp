@@ -1460,10 +1460,20 @@ nav a {
     display: none !important;
   }
 
+  html,
+  body.dprint,
+  body.dprint main {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    animation: none !important;
+    transform: none !important;
+  }
+
   .dsp {
     display: flex;
     flex-direction: column;
-    height: 266mm;
+    height: 258mm;
     width: 100%;
     box-sizing: border-box;
     color: #000;
@@ -2643,3 +2653,16 @@ nav a {
 #lw .pw input { background: #ffffff10; border-color: #ffffff26; color: #fff; }
 #lw input::placeholder { color: #8f8f89; }
 #lw .pw button { background: #ffffff18; color: #ececec; }
+
+/* dispatch slip: same font as Download PDF, so print and PDF match */
+@media print {
+  .dsp,
+  .dsp * {
+    font-family: Arial, Helvetica, sans-serif !important;
+  }
+
+  .dsp-body.cols td,
+  .dsp-body.cols th {
+    padding: 0 0.5mm !important;
+  }
+}

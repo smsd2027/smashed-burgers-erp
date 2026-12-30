@@ -188,11 +188,11 @@ def valid_cashier_payload(data):
     allowed = set(CASHIER_WRITE)
     if not isinstance(data, dict) or not set(data).issubset(allowed):
         return False
-    if not validate_tree(data) or not check_rows(data):
-        return False
     for key, typ in CASHIER_WRITE.items():
         if key in data and not isinstance(data[key], typ):
             return False
+    if not validate_tree(data) or not check_rows(data):
+        return False
     items = data.get("items", [])
     seen = set()
     for item in items:
@@ -273,6 +273,20 @@ def valid_cashier_payload(data):
         ):
             return False
     return True
+
+
+def reprice(data, names):
+    """Unit price = latest stock-in by date. Worked out here because Cashier never sees prices."""
+    for item in data.get("items", []):
+        if not isinstance(item, dict) or item.get("n") not in names:
+            continue
+        latest = None
+        for e in data.get("rc", []):
+            if e.get("i") == item["n"] and (latest is None or e["d"] >= latest["d"]):
+                latest = e
+        if latest and latest.get("q"):
+            total = latest.get("t")
+            item["p"] = total / latest["q"] if total is not None else latest.get("p", 0)
 
 
 def cashier_append_only(cur, new):
@@ -959,7 +973,12 @@ class H(BaseHTTPRequestHandler):
             return self.send(401, '{"error":"Wrong PIN or password."}')
         tok, role = self.session()
         if u.path == "/api/logout":
-            TOKENS.pop(tok, None)
+            if TOKENS.pop(tok, None):
+                try:
+                    with LOCK:
+                        save_users()
+                except Exception as e:
+                    print("WARNING: logout not saved: %s" % e)
             return self.send(200, '{"ok":true}')
         if not role:
             return self.send(401, '{"error":"login"}')
@@ -996,6 +1015,7 @@ class H(BaseHTTPRequestHandler):
                         '{"error":"Cashier can add records but cannot change or delete saved ones."}',
                     )
                 # Accept only Dispatch, Inventory, Transportation and cash-book fields. Preserve protected data.
+                added_rc = new.get("rc", [])[len(cur.get("rc", [])) :]
                 for k in ("dp", "rc", "cx", "ci", "tr", "cs", "co", "wa"):
                     if k in new:
                         cur[k] = new[k]
@@ -1032,6 +1052,7 @@ class H(BaseHTTPRequestHandler):
                             }
                         )
                     cur["items"] = clean
+                reprice(cur, {e.get("i") for e in added_rc})
                 old_v, old_data = STATE["v"], STATE["data"]
                 STATE["v"] = old_v + 1
                 STATE["data"] = json.dumps(

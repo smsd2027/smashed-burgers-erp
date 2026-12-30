@@ -1,3 +1,13 @@
+SMASHED BURGERS ERP - UPDATE 2026-12-30
+- Transportation is recorded per branch (P&L, cash book, monthly totals). Older entries stay under Gulshan.
+- Renaming an inventory item now updates wastage too; items with wastage history cannot be removed.
+- Cashier stock-in updates the unit price.
+- Logout stays logged out after a server restart.
+- Invalid Cashier data is rejected properly.
+- Dispatch slip: no extra blank page; Download PDF uses the same layout as Print, with larger text.
+- Service worker cache v26.
+
+======================================================================
 SMASHED BURGERS ERP - UI / UX UPDATE 2026-12-16
 
 LOGIN
