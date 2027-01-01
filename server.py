@@ -827,7 +827,7 @@ class H(BaseHTTPRequestHandler):
                     )
             except OSError:
                 return self.send(404, "not found", "text/plain")
-        if u.path in ("/app.css", "/app.js", "/logo.js"):
+        if u.path in ("/app.css", "/app.js", "/logo.js", "/smashed-dive.js"):
             try:
                 body = (
                     public_js()

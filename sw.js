@@ -1,8 +1,9 @@
-const CACHE = "smashed-erp-shell-v27";
+const CACHE = "smashed-erp-shell-v28";
 const SHELL = [
   "/",
   "/app.css",
   "/app.js",
+  "/smashed-dive.js",
   "/logo.js",
   "/manifest.webmanifest",
   "/icon-192.png",
