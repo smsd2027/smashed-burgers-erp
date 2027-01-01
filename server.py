@@ -6,6 +6,7 @@ Shared ERP data is stored in Supabase when configured; local mode uses erp-data.
 """
 
 import gzip, hashlib, hmac, json, os, re, secrets, socket, threading, time, zlib
+import dive_ai
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs, quote
 from urllib.request import Request, urlopen
@@ -1128,6 +1129,14 @@ class H(BaseHTTPRequestHandler):
                         '{"error":"Could not save to the database. No changes were committed; please try again."}',
                     )
                 return self.send(200, '{"v":%d}' % STATE["v"])
+        if u.path == "/api/dive":
+            if role != "admin":
+                return self.send(403, '{"error":"Admin only"}')
+            j = self.body_json(12 * 1024 * 1024)
+            if not isinstance(j, dict) or not isinstance(j.get("contents"), list):
+                return self.send(400, '{"error":"Photo or chat too large, or invalid."}')
+            code, out = dive_ai.chat(j["contents"], STATE["data"], seeds().get("STAFF", ""))
+            return self.send(code, json.dumps(out))
         if role != "admin" and not (role == "cashier" and u.path == "/api/img"):
             return self.send(403, '{"error":"view only"}')
         if u.path in ("/api/img", "/api/img-del"):

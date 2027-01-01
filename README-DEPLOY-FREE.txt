@@ -129,3 +129,10 @@ LATEST UI REFINEMENTS
 - Transportation now shows a monthly summary for Gulshan and Dhanmondi below the entry list.
 - Foodpanda commission control has been removed from Bills and Rent; the central setting remains under Admin > Business settings because Foodpanda profitability calculations still use it.
 - Service worker cache version bumped to refresh the updated app shell.
+
+SMASHEDDIVE AI SETUP
+1. Get a free key at https://aistudio.google.com (Get API key). Do not turn on billing.
+2. Replace your GitHub files with these, including the new dive_ai.py.
+3. Render > your service > Environment: add GEMINI_API_KEY and GEMINI_MODEL=gemini-3.5-flash-lite, then deploy.
+4. Log in as Admin, reload once, tap the logo button.
+Note: on the free tier Google may use what you send (including photos) to improve its products.
