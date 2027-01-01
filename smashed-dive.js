@@ -1,12 +1,22 @@
 /* SmashedDive: AI chat (Gemini through /api/dive). Admin only. Nothing is saved before Confirm. */
 (() => {
   const el = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d.firstElementChild; };
-  const btn = el(`<button style="position:fixed;right:16px;bottom:84px;z-index:90;width:62px;height:62px;border-radius:50%;border:0;padding:4px;background:#2a2a2a;display:none"><img src="/icon-192.png" alt="SmashedDive" style="width:100%"></button>`);
-  const box = el(`<div style="position:fixed;right:8px;bottom:154px;z-index:91;width:min(420px,calc(100vw - 16px));max-height:65vh;display:none;flex-direction:column;gap:6px;padding:10px;background:#fff;color:#222;border:1px solid #999;border-radius:12px"><b>SmashedDive</b><div id="dvl" style="overflow:auto;flex:1;white-space:pre-wrap"></div><input id="dvf" type="file" accept="image/*"><input id="dvt" placeholder="Ask or tell me what to do"><div><button id="dvs">Send</button> <button id="dvm">Speak</button> <button id="dvu">Undo</button></div></div>`);
+  const btn = el(`<button id="dvb" type="button" aria-label="Open SmashedDive" style="display:none"><img src="/icon-192.png" alt=""></button>`);
+  const box = el(`<div id="dvp" style="display:none"><header><img src="/icon-192.png" alt=""><b>SmashedDive</b><button id="dvu" type="button">Undo</button><button id="dvx" type="button" aria-label="Close">✕</button></header><div id="dvl"></div><footer><label title="Add photo">📷<input id="dvf" type="file" accept="image/*" hidden></label><input id="dvt" type="text" autocomplete="off" placeholder="Ask or tell me what to do"><button id="dvm" type="button" title="Speak">🎤</button><button id="dvs" type="button">Send</button></footer></div>`);
+  const css = document.createElement("style");
+  css.textContent = `#dvb{position:fixed;right:16px;bottom:84px;z-index:990;width:60px;height:60px;padding:0;border:0;border-radius:50%;overflow:hidden;box-shadow:0 4px 14px #0006}#dvb img{width:100%;height:100%}
+#dvp{position:fixed;right:10px;bottom:152px;z-index:991;width:min(440px,calc(100vw - 20px));height:min(620px,calc(100vh - 170px));flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);font:14px/1.5 "Roboto Serif",Georgia,serif;border-radius:16px;overflow:hidden;box-shadow:0 10px 40px #0007}
+#dvp header,#dvp footer{display:flex;align-items:center;gap:8px;padding:10px}#dvp header{background:var(--side);color:#fff;border-bottom:3px solid var(--mu)}#dvp header img{width:32px}#dvp header b{flex:1}#dvp footer{background:var(--card);border-top:1px solid var(--line)}
+#dvl{flex:1;overflow:auto;padding:10px;white-space:pre-wrap}#dvp .m{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 24px 8px 0}#dvp .me{background:var(--mu);color:#232323;margin:0 0 8px 40px}
+#dvp button,#dvp label{border:0;border-radius:8px;padding:8px 10px;font:inherit;background:var(--soft);color:var(--ink);border:1px solid var(--line);cursor:pointer}#dvp #dvs,#dvp .ok{background:var(--mu);color:#232323;border-color:var(--mu);font-weight:700}
+#dvp input{font:inherit;background:var(--card)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink);caret-color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;width:100%;margin:0}#dvp #dvt{flex:1}
+#dvp .row{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px;margin:6px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px;white-space:normal}#dvp .row small{grid-column:1/-1}
+#dvp header button{background:transparent;color:#fff;border-color:#ffffff33}#dvp header b{color:var(--mu)}`;
+  document.head.append(css);
   document.body.append(btn, box);
   const $d = (i) => box.querySelector("#" + i), log = $d("dvl");
   let hist = [], undo = null, busy = false;
-  const say = (t) => { const d = el("<div style='margin:4px 0'></div>"); d.textContent = t; log.append(d); log.scrollTop = 1e9; return d; };
+  const say = (t, me) => { const d = el(`<div class="m${me ? " me" : ""}"></div>`); d.textContent = t; log.append(d); log.scrollTop = 1e9; return d; };
   const BAD = /^(st|py|adj)$|passw|pin|salary|__proto__|constructor|prototype/i;
   const walk = (path) => {
     const k = String(path).split(".").filter(Boolean);
@@ -37,30 +47,56 @@
       try { M = month; return copy(calc().map(({ m, b, ...x }) => x)); } finally { M = old; }
     },
     propose_changes({ summary, changes }) {
-      const card = say(summary), rows = changes.map((c) => {
-        const k = walk(c.path), cur = get(k);
-        const dup = c.op == "add" && Array.isArray(cur) && cur.some((x) => JSON.stringify(x) == c.value);
-        const line = el("<div style='border-top:1px solid #ccc'><small></small><textarea rows=2 style='width:100%'></textarea></div>");
-        line.firstChild.textContent = `${c.op.toUpperCase()} ${c.path}` + (c.op == "add" ? "" : ` | old: ${JSON.stringify(cur)}`) + (dup ? " | POSSIBLE DUPLICATE" : "");
-        line.lastChild.value = c.op == "delete" ? "(will be removed)" : c.value;
-        const x = el("<button>Remove row</button>");
-        const row = { c, k, line };
+      const parsed = changes.map((c) => {
+        const k = walk(c.path), v = c.op == "delete" ? null : JSON.parse(c.value);
+        if (c.op == "add" && !Array.isArray(get(k))) throw Error(`${c.path} is not a list. Stock-in goes to "rc". Call read_data to find the right path.`);
+        if (c.op != "add" && get(k) === undefined && get(k.slice(0, -1)) === undefined) throw Error("Not found: " + c.path);
+        if (c.op == "add" && k[0] == "rc" && !S.items.some((i) => i.n == v.i)) throw Error(`"${v.i}" is not an exact item name. Read items and use its n.`);
+        return { c, k, v };
+      });
+      const card = say(summary), names = { d: "Date", i: "Item", q: "Quantity", t: "Total Tk", p: k0 => k0 == "rc" ? "Unit price" : "Purpose", v: "Vendor", a: "Amount", b: "Branch", k: "Branch" };
+      const rows = parsed.map(({ c, k, v }) => {
+        const cur = get(k), line = el("<div class=row><small></small></div>");
+        const dup = c.op == "add" && cur.some((x) => Object.keys(v).every((f) => f == "id" || x[f] === v[f]));
+        line.firstChild.textContent = { add: "New in ", set: "Change ", delete: "Delete " }[c.op] + c.path + (c.op == "add" ? "" : " — now: " + JSON.stringify(cur)) + (dup ? " ⚠ POSSIBLE DUPLICATE" : "");
+        const obj = v !== null && typeof v == "object" && !Array.isArray(v), inputs = [];
+        if (c.op != "delete") Object.entries(obj ? v : { value: v }).forEach(([f, val]) => {
+          if (k[0] == "rc" && f == "p") return;
+          const wrap = el("<div><small></small><input></div>");
+          wrap.firstChild.textContent = typeof names[f] == "function" ? names[f](k[0]) : names[f] || f;
+          wrap.lastChild.value = typeof val == "object" ? JSON.stringify(val) : val;
+          inputs.push([f, val, wrap.lastChild]);
+          line.append(wrap);
+        });
+        const row = { c, k, read() {
+          const out = {};
+          for (const [f, val, inp] of inputs) {
+            const t = inp.value.trim();
+            if (/UNCLEAR/i.test(t) || (k[0] == "rc" && !t)) throw Error("Fill in the empty or UNCLEAR boxes first.");
+            out[f] = typeof val == "number" ? Number(t.replace(/,/g, "")) : typeof val == "object" ? JSON.parse(t) : t;
+            if (Number.isNaN(out[f])) throw Error("Not a number: " + t);
+          }
+          if (k[0] == "rc" && c.op == "add") {
+            if (!(out.q > 0 && out.t > 0)) throw Error("Quantity and total must be above 0.");
+            out.p = out.t / out.q;
+          }
+          return obj ? out : out.value;
+        } };
+        const x = el("<button type=button>Remove</button>");
         x.onclick = () => { row.off = true; line.remove(); };
         line.append(x);
         card.append(line);
         return row;
       });
-      const ok = el("<button><b>Confirm</b></button>");
+      const ok = el("<button type=button class=ok>Confirm</button>");
       card.append(ok);
       ok.onclick = async () => {
         const before = copy(S);
         try {
           // delete last, highest index first, so earlier indexes stay valid
           const live = rows.filter((x) => !x.off).sort((a, b) => (a.c.op == "delete") - (b.c.op == "delete") || (a.c.op == "delete" ? b.k.at(-1) - a.k.at(-1) : 0));
-          for (const { c, k, line } of live) {
-            const text = line.querySelector("textarea").value;
-            if (c.op != "delete" && /UNCLEAR/i.test(text)) throw Error("Fix the UNCLEAR values first.");
-            const v = c.op == "delete" ? null : JSON.parse(text);
+          for (const row of live) {
+            const { c, k } = row, v = c.op == "delete" ? null : row.read();
             const p = c.op == "add" ? k : k.slice(0, -1), key = k.at(-1), o = get(p);
             if (!o) throw Error("Not found: " + c.path);
             if (c.op == "add") { if (!Array.isArray(o)) throw Error("Add needs a list: " + c.path); o.push(v); }
@@ -68,6 +104,7 @@
             else if (Array.isArray(o)) o.splice(+key, 1);
             else delete o[key];
           }
+          if (live.some((x) => x.k[0] == "rc")) [...new Set(S.rc.map((x) => x.i))].forEach(repriceItem);
           ok.remove();
           await pushSrv();
           undo = { before, after: JSON.stringify(S) };
@@ -85,7 +122,8 @@
     busy = true;
     const parts = [{ text: `Today ${today()}. ${text || "Read this photo and propose the entries."}` }];
     if (file) parts.push({ inlineData: { mimeType: file.type, data: await new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1]); f.readAsDataURL(file); }) } });
-    say("You: " + (text || file.name));
+    say(text || "📷 " + file.name, true);
+    const wait = say("Thinking…");
     $d("dvt").value = $d("dvf").value = "";
     const start = hist.length;
     hist.push({ role: "user", parts });
@@ -104,9 +142,10 @@
           return { functionResponse: { name: f.name, id: f.id, response: { result } } };
         }) });
       }
-      hist.slice(start).forEach((h) => (h.parts = h.parts.filter((p) => !p.inlineData)));
+      hist.slice(start).forEach((h) => (h.parts = h.parts.filter((p) => !p.inlineData).map((p) => p.functionResponse ? { functionResponse: { ...p.functionResponse, response: { result: "(old data removed; read again if needed)" } } } : p)));
       if (hist.length > 24) hist = [];
     } catch (e) { hist.length = start; say(e.message); }
+    wait.remove();
     busy = false;
   }
   $d("dvs").onclick = send;
@@ -126,6 +165,8 @@
     rec.onerror = () => say("I could not hear that. Try again or type it.");
     rec.start();
   };
+  $d("dvx").onclick = () => (box.style.display = "none");
+  box.addEventListener("keydown", (e) => e.stopPropagation());
   btn.onclick = () => (box.style.display = box.style.display == "none" ? "flex" : "none");
   setInterval(() => {
     const on = role == "admin" && document.getElementById("lo").style.display == "none";
